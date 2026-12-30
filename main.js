@@ -169,6 +169,8 @@
   const collage = $('.collage'), wide = () => Math.max(.4, Math.min(innerWidth / 1440, 1.35));
   // hero: the card fills the screen by the time the first screen has gone by and the stage has held for a while
   const hero = $('.hero'), stage = $('.stage');
+  // phones: the photo leaves exactly the room the words need, in every language
+  const words = $('.hero-text'); new ResizeObserver(() => stage.style.setProperty('--words', `${words.offsetHeight + 50}px`)).observe(words);
   const grow = (dt, view) => {
     const r = hero.getBoundingClientRect(); if (r.bottom < 0 && grow.p === 1) return;
     const bar = r.top + scrollY, goal = clamp(scrollY / (bar + (r.height - stage.offsetHeight) * .7));

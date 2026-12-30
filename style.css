@@ -353,7 +353,7 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .hero-text { top: auto; bottom: calc(28px + 48px * var(--p)); left: 24px; width: calc(100vw - 80px); translate: none; scale: 1; gap: 14px; } .slides { display: none; }
   #finder { grid-template-columns: auto 1fr; padding: 0; border: 0; gap: 10px; } .field { grid-column: 1 / -1; } .field input { border: 2px solid var(--ink); font-size: var(--t-body); padding-right: 16px; } .field input:focus-visible { border-color: var(--blue); } #suggest { inset: calc(100% + 8px) 0 auto; }
   .filter { background: var(--tint); padding: 0 20px; } .or { margin-top: 28px; padding-left: 0; }
-  .levels { grid-template-columns: 1fr; gap: 4px; margin-inline: -14px; } .level { padding: 12px 14px; grid-template-columns: 1fr auto; grid-template-rows: auto; gap: 2px 12px; } .level .text { grid-row: 2; grid-column: 1 / -1; } .level .n { grid-area: 1 / 2; margin: 0; gap: 10px; }
+  .levels { grid-template-columns: 1fr; gap: 4px; margin-inline: -14px; } .level { padding: 12px 14px; grid-template-columns: 1fr auto; grid-template-rows: auto; gap: 2px 12px; } .level .text { grid-area: 2 / 1; text-wrap: balance; } .level .n { grid-area: 1 / 2; margin: 0; gap: 10px; }
   .found { padding: 16px 0 0; } .found ul { columns: 1; } .found button { display: block; margin: 0; }
   .about .wrap { grid-template-columns: 1fr; gap: 28px; } .about-text { grid-area: auto; } .collage { --c: calc((100vw - 2 * var(--gutter)) / 684); grid-area: auto; } .about .links { gap: 10px; } .about .btn { padding-inline: 20px; } .history { margin-block: 12px 18px; } .history > div { grid-template-columns: 108px 1fr; column-gap: 16px; padding-block: 18px; } .history .n { font-size: 42px; }
   [data-v=a] .about { --c: min(100vw / 800, .8px); display: block; } .mosaic { position: relative; inset: calc(-19 * var(--c)) 0 auto; height: calc(815 * var(--c)); } [data-v=b] .about { padding-block: var(--section); } [data-v=a] .about-text { width: auto; margin-top: 12px; }
@@ -379,12 +379,12 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .stay .wrap { grid-template-columns: minmax(0, 1fr); }
   .stay .logos { display: grid; } .stay .wrap { padding-block: 48px; gap: 24px; } .cols { gap: 36px 20px; padding-block: 48px 36px; } .cols address { overflow-wrap: anywhere; }
 }
-@media (max-width: 375px) { .hero { --H: max(100svh, 720px); } .stage { --words: 410px; } }
+@media (max-width: 389px) { .hero { --H: max(100svh, 720px); } }
 /* Stay in touch: same steps as the Faculty. On phones the icons share one row and Subscribe is a full-width button under them */
 @media (max-width: 900px) { .touch-row { --h: clamp(42px, 5.6vw, 48px); gap: 16px; } .social { gap: 6px; } .touch-row .btn { padding-inline: 20px; } }
 @media (max-width: 760px) { .banner { grid-template-columns: minmax(0, 1fr); justify-items: start; } .banner > img { height: 150px; min-height: 0; } .banner > div { padding: 20px; width: 100%; min-width: 0; } }
 @media (max-width: 520px) { .touch-row { flex-direction: column; align-items: stretch; } .social { justify-content: space-between; } .social a { flex: 0 1 48px; min-width: 0; height: auto; aspect-ratio: 1; } .touch-row .btn { width: 100%; height: 48px; } }
-@media (max-width: 350px) { :root { --bar: 102px; } .head > .wrap { gap: 4px; } .head .logos { --k: .68; } .ver { margin-right: calc(var(--bar) + 4px); } .ver button { min-width: 32px; } }
+@media (max-width: 350px) { .level { grid-template-columns: 1fr; } .level .n { grid-area: 3 / 1; margin-top: 4px; } :root { --bar: 102px; } .head > .wrap { gap: 4px; } .head .logos { --k: .68; } .ver { margin-right: calc(var(--bar) + 4px); } .ver button { min-width: 32px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; transition-delay: 0s !important; } html { scroll-behavior: auto; } }
 
 /* ---------- Chinese pages (tc/, sc/): Noto Serif for titles and Noto Sans for text stand in for MSungHK and MHeiHK, as on the Faculty site ---------- */
@@ -393,3 +393,4 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
 :root:is(:lang(zh-Hant), :lang(zh-Hans)) :is(h1, h2, .platform h3, .drop-title b) { letter-spacing: 0; line-height: 1.25; }
 :is(:lang(zh-Hant), :lang(zh-Hans)) :is(p, li, b, .small) { line-break: strict; }
 :is(:lang(zh-Hant), :lang(zh-Hans)) b { text-wrap: balance; }
+:is(:lang(zh-Hant), :lang(zh-Hans)) .level .text { word-break: keep-all; }
