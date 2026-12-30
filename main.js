@@ -22,10 +22,10 @@
   /* ---------- Sliders: programmes and staff ---------- */
   $$('[data-slider]').forEach(box => {
     const track = $('.track', box), keys = $$('[data-go]', box);
-    const step = () => { const li = $$('li:not([hidden])', track); return li.length > 1 ? li[1].offsetLeft - li[0].offsetLeft : track.clientWidth; };
+    const step = () => { const li = $$('li', track); return li.length > 1 ? li[1].offsetLeft - li[0].offsetLeft : track.clientWidth; };
     const ends = () => { keys[0].disabled = track.scrollLeft < 4; keys[1].disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 4; };
     keys.forEach(k => { k.onclick = () => track.scrollBy({ left: k.dataset.go * step(), behavior: still ? 'auto' : 'smooth' }); });
-    track.addEventListener('scroll', ends, { passive: true }); new ResizeObserver(ends).observe(track); track.ends = ends; ends();
+    track.addEventListener('scroll', ends, { passive: true }); new ResizeObserver(ends).observe(track); ends();
     // a mouse can drag the row; touch already slides it
     let from = null, moved = false;
     track.addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse' && e.button === 0) from = { x: e.clientX, left: track.scrollLeft }; });
@@ -46,18 +46,54 @@
     track.addEventListener('click', e => { if (moved) { e.preventDefault(); moved = false; } }, true);
   });
 
-  /* ---------- Find your programme: filters the cards below ---------- */
-  const form = $('#finder'), found = $('#found'), clear = $('#clear'), cards = $$('.programmes li');
-  const filter = () => {
-    const q = form.q.value.trim().toLowerCase(), level = form.level.value, words = q.split(/\s+/).filter(Boolean);
-    let n = 0;
-    cards.forEach(c => { const text = c.textContent.toLowerCase(), ok = (!level || c.dataset.level === level) && words.every(w => text.includes(w)); c.hidden = !ok; n += ok; });
-    const on = !!(q || level); clear.hidden = !on;
-    found.textContent = on ? (n ? `${n} programme${n > 1 ? 's' : ''} found` : 'No programme found. Try another word or level.') : '';
-    const track = $('.programmes .track'); track.scrollLeft = 0; track.ends();
+  /* ---------- Find your programme: same behaviour as the Faculty's search. The list is read from the cards in Programmes ---------- */
+  const q = $('#q'), list = $('#suggest'), found = $('#found'), levels = $$('.level'), choose = $('#filter'), who = $('#who');
+  const all = $$('.programmes li').map(li => ({ name: $('b', li).textContent, level: li.dataset.level, who: li.dataset.for.split(' '), href: $('a', li).href }));
+  const state = { region: 'all', level: '', q: '' };
+  const open = p => state.region === 'all' || p.who.includes(state.region);
+  const match = text => { const words = text.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(p => open(p) && words.every(w => `${p.name} ${p.level}`.toLowerCase().includes(w))); };
+  const node = (tag, text = '') => { const e = document.createElement(tag); e.textContent = text; return e; };
+  const many = n => `${n || 'No'} programme${n === 1 ? '' : 's'}`;
+  function paint() {
+    $$('[data-region]').forEach(b => b.setAttribute('aria-pressed', b.dataset.region === state.region));
+    $('span', choose).textContent = { all: 'Filter', local: 'Local student', non: 'Non-local student' }[state.region]; choose.classList.toggle('set', state.region !== 'all');
+    levels.forEach(b => { $('.count', b).textContent = many(all.filter(p => p.level === b.dataset.level && open(p)).length); b.setAttribute('aria-expanded', !state.q && state.level === b.dataset.level); });
+    found.hidden = !state.q && !state.level;
+    if (found.hidden) return;
+    const hits = state.q ? match(state.q) : all.filter(p => p.level === state.level && open(p));
+    const clear = node('button', 'Close list'); clear.onclick = () => { const b = levels.find(e => e.dataset.level === state.level); state.q = state.level = q.value = ''; paint(); (b || q).focus({ preventScroll: true }); };
+    $('#count').replaceChildren(many(hits.length) + { all: '', local: ' for local students', non: ' for non-local students' }[state.region] + (state.q ? ` found for “${state.q}”` : ` at ${state.level} level`), clear);
+    $('#results').replaceChildren(...hits.map((p, i) => { const li = node('li'), a = node('a', p.name); a.href = p.href; li.append(a); li.style.setProperty('--n', i); return li; }));
+    found.classList.remove('fresh'); void found.offsetWidth; found.classList.add('fresh');
+    const top = found.getBoundingClientRect().top; // a list that opens low on the screen moves up into view
+    if (top > innerHeight * .7) scrollBy({ top: top - innerHeight * .3, behavior: still ? 'instant' : 'smooth' });
+  }
+  const ask = v => { who.hidden = !v; choose.setAttribute('aria-expanded', v); };
+  choose.onclick = () => ask(who.hidden);
+  $$('[data-region]').forEach(b => { b.onclick = () => { state.region = b.dataset.region; paint(); ask(false); choose.focus({ preventScroll: true }); }; });
+  addEventListener('pointerdown', e => { if (!who.hidden && !e.target.closest('#who, #filter')) ask(false); });
+  $('#finder').addEventListener('focusout', e => { if (!who.hidden && e.relatedTarget && !e.relatedTarget.closest('#who, #filter')) ask(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !who.hidden) { ask(false); choose.focus(); } });
+  levels.forEach(b => { b.onclick = () => { state.level = !state.q && state.level === b.dataset.level ? '' : b.dataset.level; state.q = q.value = ''; paint(); }; });
+  let pick = -1;
+  const shut = () => { list.hidden = true; pick = -1; q.setAttribute('aria-expanded', false); q.removeAttribute('aria-activedescendant'); };
+  const search = text => { shut(); q.value = state.q = text.trim(); state.level = ''; paint(); };
+  q.oninput = () => {
+    const hits = q.value.trim().length > 1 ? match(q.value).slice(0, 6) : [];
+    shut(); if (!hits.length) return;
+    list.replaceChildren(...hits.map((p, i) => { const li = node('li', p.name); li.id = 's' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', false); li.onpointerdown = e => { e.preventDefault(); search(p.name); }; return li; }));
+    list.hidden = false; q.setAttribute('aria-expanded', true);
   };
-  form.onsubmit = e => { e.preventDefault(); filter(); $('#programmes').scrollIntoView(); $('#programmes h2').focus({ preventScroll: true }); };
-  clear.onclick = () => { form.reset(); filter(); $('#programmes h2').focus({ preventScroll: true }); };
+  q.onblur = shut;
+  q.onkeydown = e => {
+    const rows = [...list.children];
+    if (e.key === 'Escape') return shut();
+    if (list.hidden || !/^Arrow(Up|Down)$/.test(e.key)) return;
+    e.preventDefault(); pick = (pick + (e.key === 'ArrowDown' ? 1 : pick < 0 ? 0 : -1) + rows.length) % rows.length;
+    rows.forEach((li, i) => li.setAttribute('aria-selected', i === pick)); q.setAttribute('aria-activedescendant', 's' + pick); rows[pick].scrollIntoView({ block: 'nearest' });
+  };
+  $('#finder').onsubmit = e => { e.preventDefault(); search(pick > -1 && !list.hidden ? list.children[pick].textContent : q.value); };
+  paint();
 
   /* ---------- Figures: each digit rolls once when it comes into view ---------- */
   const rolls = $$('[data-roll]');
@@ -70,7 +106,7 @@
   /* ---------- Entrances ---------- */
   // lists rise item by item, the rest as one part
   $$('.dates ul, .cols').forEach(e => e.classList.add('rise'));
-  $$('.programmes .head-row, .programmes .foot-row, .dates h2, .areas .head-row, .areas .mid, .stay .logos, .banner').forEach(e => e.classList.add('show'));
+  $$('.programmes .head-row, .dates h2, .areas .head-row, .areas .mid, .stay .logos, .banner').forEach(e => e.classList.add('show'));
   $$('.mosaic, .rise').forEach(b => [...b.children].forEach((e, i) => e.style.setProperty('--i', i)));
   const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); e.target.matches('[data-roll]') ? roll(e.target) : e.target.classList.add('in'); }), { rootMargin: '0px 0px -10% 0px' });
   [...$$('.show, .rise'), ...(still ? [] : rolls)].forEach(e => seen.observe(e));
@@ -123,13 +159,23 @@
       });
     });
   };
-  const slideIn = track => build(track, v => v * .95, (r, v) => Math.min(v * .75, Math.max(v * .4, r.top - track.closest('section').getBoundingClientRect().top + 160)), p => { // done by the time a link has jumped here
+  const slideIn = track => build(track, v => v * .95, (r, v) => Math.min(v * .75, Math.max(v * .4, r.top - track.closest('section').getBoundingClientRect().top + 172)), p => { // done by the time a link has jumped here
     track.style.scrollSnapType = p < 1 ? 'none' : ''; // no snapping while the row still moves
     const x = `${((1 - p) ** 2 * track.clientWidth * .7).toFixed(1)}px`;
     [...track.children].forEach(e => { e.style.translate = x; e.style.opacity = clamp(p * 4); });
   });
   const collage = $('.collage'), wide = () => Math.max(.4, Math.min(innerWidth / 1440, 1.35));
+  // hero: the card fills the screen by the time the first screen has gone by and the stage has held for a while
+  const hero = $('.hero'), stage = $('.stage');
+  const grow = (dt, view) => {
+    const r = hero.getBoundingClientRect(); if (r.bottom < 0 && grow.p === 1) return;
+    const bar = r.top + scrollY, goal = clamp(scrollY / (bar + (r.height - stage.offsetHeight) * .7));
+    if (goal === grow.p) return;
+    grow.p = grow.p === undefined ? goal : grow.p + (goal - grow.p) * (1 - Math.exp(-dt / 90)); if (Math.abs(goal - grow.p) < .001) grow.p = goal;
+    stage.style.setProperty('--p', grow.p.toFixed(4));
+  };
   const builds = still ? [] : [
+    grow,
     pieces(collage, ABOUT, collage, () => collage.offsetWidth / 684), pieces($('.pieces'), HEAD, $('.message'), wide), pieces($('.sides'), MEDIA, $('.media-grid'), wide),
     slideIn($('.programmes .track')), slideIn($('.team .track')),
   ];
@@ -137,11 +183,11 @@
   /* ---------- Page background: gradient at Programmes, white at the next section ---------- */
   const glow = document.createElement('div'); glow.className = 'glow'; if (!still) document.body.append(glow);
   const programmes = $('#programmes');
-  const hero = $('.hero'), upLink = $('.up-link');
+  const upLink = $('.up-link');
   let before = performance.now();
   function frame(now) {
     const dt = Math.min(now - before, 50), view = innerHeight; before = now;
-    if (!paused && scrollY < view && (shown += dt) > 6000) { turn(slide + 1); if (!slide && !stop.offsetParent) setPause(true); } // phones have no pause button, so the photos go round once and stop
+    if (!paused && scrollY < hero.offsetHeight && (shown += dt) > 6000) { turn(slide + 1); if (!slide && !stop.offsetParent) setPause(true); } // phones have no pause button, so the photos go round once and stop
     const b = areas.getBoundingClientRect();
     if (b.top < view && b.bottom > 0) {
       const focus = strip.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
@@ -154,7 +200,7 @@
     }
     if (!still) { const o = clamp((programmes.getBoundingClientRect().bottom / view - .3) / .45); glow.style.opacity = o; }
     builds.forEach(b => b(dt, view));
-    upLink.classList.toggle('on', scrollY > view);
+    upLink.classList.toggle('on', hero.getBoundingClientRect().bottom < view / 2);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
