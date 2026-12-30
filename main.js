@@ -123,7 +123,7 @@
       });
     });
   };
-  const slideIn = track => build(track, v => v * .95, (r, v) => Math.min(v * .75, Math.max(v * .4, r.top - track.closest('section').getBoundingClientRect().top + 110)), p => { // done by the time a link has jumped here
+  const slideIn = track => build(track, v => v * .95, (r, v) => Math.min(v * .75, Math.max(v * .4, r.top - track.closest('section').getBoundingClientRect().top + 160)), p => { // done by the time a link has jumped here
     track.style.scrollSnapType = p < 1 ? 'none' : ''; // no snapping while the row still moves
     const x = `${((1 - p) ** 2 * track.clientWidth * .7).toFixed(1)}px`;
     [...track.children].forEach(e => { e.style.translate = x; e.style.opacity = clamp(p * 4); });
