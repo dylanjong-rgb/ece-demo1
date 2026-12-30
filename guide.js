@@ -32,5 +32,6 @@
   // samples can be pressed, but do not leave this page
   $$('.demo').forEach(d => { d.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }); d.addEventListener('submit', e => e.preventDefault()); });
   $$('.demo [data-slider]').forEach(box => $$('[data-go]', box).forEach(k => { k.onclick = () => $$('.track', box)[0].scrollBy({ left: k.dataset.go * 260, behavior: 'smooth' }); }));
+  $$('.demo button.or').forEach(b => { b.onclick = () => b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'false'); });
   show(location.hash.slice(1));
 })();

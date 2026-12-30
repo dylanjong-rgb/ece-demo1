@@ -63,13 +63,14 @@
     found.hidden = !state.q && !state.level;
     if (found.hidden) return;
     const hits = state.q ? match(state.q) : all.filter(p => p.level === state.level && open(p));
-    const clear = node('button', say('Close list')); clear.onclick = () => { const b = levels.find(e => e.dataset.level === state.level); state.q = state.level = q.value = ''; paint(); (b || q).focus({ preventScroll: true }); };
+    const clear = node('button', say('Close list')); clear.onclick = () => { const b = levels.find(e => e.dataset.level === state.level); state.q = state.level = q.value = ''; paint(); (!b ? q : b.offsetParent ? b : more).focus({ preventScroll: true }); };
     $('#count').replaceChildren(many(hits.length) + say({ all: '', local: ' for local students', non: ' for non-local students' }[state.region]) + (state.q ? say(' found for “{}”', state.q) : say(' at {} level', say(state.level))), clear);
     $('#results').replaceChildren(...hits.map((p, i) => { const li = node('li'), a = node('a', p.name); a.href = p.href; li.append(a); li.style.setProperty('--n', i); return li; }));
     found.classList.remove('fresh'); void found.offsetWidth; found.classList.add('fresh');
     const top = found.getBoundingClientRect().top; // a list that opens low on the screen moves up into view
     if (top > innerHeight * .7) scrollBy({ top: top - innerHeight * .3, behavior: still ? 'instant' : 'smooth' });
   }
+  const more = $('button.or'); more.onclick = () => more.setAttribute('aria-expanded', more.getAttribute('aria-expanded') === 'false'); // phones: the three levels open and close
   const ask = v => { who.hidden = !v; choose.setAttribute('aria-expanded', v); };
   choose.onclick = () => ask(who.hidden);
   $$('[data-region]').forEach(b => { b.onclick = () => { state.region = b.dataset.region; paint(); ask(false); choose.focus({ preventScroll: true }); }; });
