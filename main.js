@@ -69,9 +69,9 @@
 
   /* ---------- Entrances ---------- */
   // lists rise item by item, the rest as one part
-  $$('.dates ul, .team .track, .cols').forEach(e => e.classList.add('rise'));
+  $$('.dates ul, .cols').forEach(e => e.classList.add('rise'));
   $$('.programmes .head-row, .programmes .foot-row, .dates h2, .areas .head-row, .areas .mid, .stay .logos, .banner').forEach(e => e.classList.add('show'));
-  $$('.pieces, .collage, .mosaic, .sides, .rise').forEach(b => [...b.children].forEach((e, i) => e.style.setProperty('--i', i)));
+  $$('.mosaic, .rise').forEach(b => [...b.children].forEach((e, i) => e.style.setProperty('--i', i)));
   const seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; seen.unobserve(e.target); e.target.matches('[data-roll]') ? roll(e.target) : e.target.classList.add('in'); }), { rootMargin: '0px 0px -10% 0px' });
   [...$$('.show, .rise'), ...(still ? [] : rolls)].forEach(e => seen.observe(e));
 
@@ -94,39 +94,44 @@
   // a card reached with the Tab key comes to the middle
   strip.addEventListener('focusin', e => { strip.scrollLeft = 0; rows.forEach(r => { r.ul.parentNode.scrollLeft = 0; const n = r.own.indexOf(e.target.closest('li')); if (n >= 0 && e.target.matches(':focus-visible')) { r.push = 0; r.x = innerWidth / 2 - r.card * (n + .5); if (r.x > 0) r.x = Math.min(r.x, r.card); } }); });
 
-  /* ---------- Building blocks: parts slide in and click together as the page scrolls, and come apart on the way back ----------
-     About: the large photo first, then each piece slides in along a slope of the logo; colour pieces make a quarter turn.
-     Programmes: the cards come from the right and close up one by one. */
-  const BLOCKS = { big: [1, 1, 150, 0], little: [-1, 1, 130, 0], green: [-1, -1, 170, -90], blue: [1, 1, 190, 90], tint: [-1, 1, 170, -90], mint: [1, -1, 200, 90], orange: [1, 1, 240, 180] };
-  const left = (t, far, over) => (1 - t) ** 2 * far - over * Math.sin(Math.PI * clamp((t - .72) / .28)); // the way still to go; presses in a few pixels at the end, then settles
-  const collage = $('.collage'), row = $('.programmes .track');
-  const blocks = Object.entries(BLOCKS).map(([name, b]) => [$('.' + name, collage), ...b]);
+  /* ---------- Building blocks: parts follow the scroll into place, and go back on the way up ----------
+     Logo pieces: the first one leads, then each slides in along a slope of the logo; colour pieces make a quarter turn.
+     Rows of cards: the whole row slides in from the right as one. */
+  // name: direction x, direction y, distance, turn
+  const ABOUT = { big: [1, 1, 150, 0], little: [-1, 1, 130, 0], green: [-1, -1, 170, -90], blue: [1, 1, 190, 90], tint: [-1, 1, 170, -90], mint: [1, -1, 200, 90], orange: [1, 1, 240, 180] };
+  const HEAD = { tint: [-1, 1, 170, 0], green: [1, -1, 170, -90], blue: [1, 1, 170, 90], orange: [1, 1, 230, 180] };
+  const MEDIA = { blue: [1, -1, 130, 90], orange: [1, 1, 130, 180], mint: [-1, 1, 130, -90] };
   const build = (box, from, to, draw) => {
     let p = -1;
     return (dt, view) => {
       const r = box.getBoundingClientRect(); if (!r.height || r.top > view * 1.5 || (r.bottom < 0 && p === 1)) return;
-      const goal = clamp((from(r, view) - r.top) / (from(r, view) - to(r, view)));
+      const a = from(view), goal = clamp((a - r.top) / (a - to(r, view)));
       if (p === goal) return;
       p = p < 0 ? goal : p + (goal - p) * (1 - Math.exp(-dt / 110)); if (Math.abs(goal - p) < .001) p = goal;
       draw(p);
     };
   };
-  const builds = still ? [] : [
-    build(collage, (r, v) => v * .85, (r, v) => v * .5 - r.height / 2, p => {
-      const c = collage.offsetWidth / 684;
-      blocks.forEach(([e, x, y, far, turn], i) => {
-        const t = clamp((p - (i && .16 + i * .06)) / .45), go = left(t, far, i ? 7 : 0) * c;
+  const pieces = (home, parts, box, scale) => {
+    const list = Object.entries(parts).map(([name, b]) => [$('.' + name, home), ...b]);
+    return build(box, v => v * .85, (r, v) => v * .5 - r.height / 2, p => {
+      const c = scale();
+      list.forEach(([e, x, y, far, turn], i) => {
+        // t: how far this piece is. It presses in a few pixels at the end, then settles
+        const t = clamp((p - (i && .16 + i * .06)) / .45), go = ((1 - t) ** 2 * far - (i ? 7 : 0) * Math.sin(Math.PI * clamp((t - .72) / .28))) * c;
         e.style.translate = `${(x * go).toFixed(1)}px ${(y * go).toFixed(1)}px`;
         e.style.rotate = `${(45 + turn * (1 - t) ** 2).toFixed(1)}deg`; e.style.opacity = clamp(t * 4);
       });
-    }),
-    build(row, (r, v) => v * .92, (r, v) => Math.min(v * .75, Math.max(v * .36, r.top - $('#programmes').getBoundingClientRect().top + 110)), /* done by the time a link has jumped here */ p => {
-      row.style.scrollSnapType = p < 1 ? 'none' : ''; // no snapping while the cards still move
-      cards.filter(c => !c.hidden).forEach((e, i) => {
-        const t = clamp((p - Math.min(i, 6) * .08) / .5);
-        e.style.translate = `${left(t, innerWidth * .6, 10).toFixed(1)}px`; e.style.opacity = clamp(t * 5);
-      });
-    }),
+    });
+  };
+  const slideIn = track => build(track, v => v * .95, (r, v) => Math.min(v * .75, Math.max(v * .4, r.top - track.closest('section').getBoundingClientRect().top + 110)), p => { // done by the time a link has jumped here
+    track.style.scrollSnapType = p < 1 ? 'none' : ''; // no snapping while the row still moves
+    const x = `${((1 - p) ** 2 * track.clientWidth * .7).toFixed(1)}px`;
+    [...track.children].forEach(e => { e.style.translate = x; e.style.opacity = clamp(p * 4); });
+  });
+  const collage = $('.collage'), wide = () => Math.max(.4, Math.min(innerWidth / 1440, 1.35));
+  const builds = still ? [] : [
+    pieces(collage, ABOUT, collage, () => collage.offsetWidth / 684), pieces($('.pieces'), HEAD, $('.message'), wide), pieces($('.sides'), MEDIA, $('.media-grid'), wide),
+    slideIn($('.programmes .track')), slideIn($('.team .track')),
   ];
 
   /* ---------- Page background: gradient at Programmes, white at the next section ---------- */
