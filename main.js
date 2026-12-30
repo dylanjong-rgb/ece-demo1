@@ -1,5 +1,7 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // the Chinese pages give their own words (build/i18n.py)
+  const say = (t, v) => ((window.WORDS || {})[t] || t).replace('{}', v);
   const root = document.documentElement, clamp = v => Math.min(1, Math.max(0, v));
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!still) root.classList.add('move');
@@ -13,7 +15,7 @@
     dots.forEach((d, i) => i === n ? d.setAttribute('aria-current', true) : d.removeAttribute('aria-current'));
     slides.forEach(s => { s.classList.toggle('was', s === old); s.classList.toggle('on', s === next); });
   };
-  const setPause = v => { paused = v; stop.setAttribute('aria-pressed', v); stop.setAttribute('aria-label', v ? 'Play photos' : 'Pause photos'); };
+  const setPause = v => { paused = v; stop.setAttribute('aria-pressed', v); stop.setAttribute('aria-label', say(v ? 'Play photos' : 'Pause photos')); };
   stop.onclick = () => setPause(!paused); setPause(paused);
   dots.forEach((d, i) => { d.onclick = () => turn(i); });
   $$('.hero-text > *').forEach((e, i) => e.style.setProperty('--i', i));
@@ -48,21 +50,21 @@
 
   /* ---------- Find your programme: same behaviour as the Faculty's search. The list is read from the cards in Programmes ---------- */
   const q = $('#q'), list = $('#suggest'), found = $('#found'), levels = $$('.level'), choose = $('#filter'), who = $('#who');
-  const all = $$('.programmes li').map(li => ({ name: $('b', li).textContent, level: li.dataset.level, who: li.dataset.for.split(' '), href: $('a', li).href }));
+  const all = $$('.programmes li').map(li => ({ name: $('b', li).textContent, en: li.dataset.en || '', level: li.dataset.level, who: li.dataset.for.split(' '), href: $('a', li).href }));
   const state = { region: 'all', level: '', q: '' };
   const open = p => state.region === 'all' || p.who.includes(state.region);
-  const match = text => { const words = text.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(p => open(p) && words.every(w => `${p.name} ${p.level}`.toLowerCase().includes(w))); };
+  const match = text => { const words = text.toLowerCase().split(/\s+/).filter(Boolean); return all.filter(p => open(p) && words.every(w => `${p.name} ${say(p.level)} ${p.en} ${p.level}`.toLowerCase().includes(w))); };
   const node = (tag, text = '') => { const e = document.createElement(tag); e.textContent = text; return e; };
-  const many = n => `${n || 'No'} programme${n === 1 ? '' : 's'}`;
+  const many = n => n ? say(n === 1 ? '{} programme' : '{} programmes', n) : say('No programmes');
   function paint() {
     $$('[data-region]').forEach(b => b.setAttribute('aria-pressed', b.dataset.region === state.region));
-    $('span', choose).textContent = { all: 'Filter', local: 'Local student', non: 'Non-local student' }[state.region]; choose.classList.toggle('set', state.region !== 'all');
+    $('span', choose).textContent = say({ all: 'Filter', local: 'Local student', non: 'Non-local student' }[state.region]); choose.classList.toggle('set', state.region !== 'all');
     levels.forEach(b => { $('.count', b).textContent = many(all.filter(p => p.level === b.dataset.level && open(p)).length); b.setAttribute('aria-expanded', !state.q && state.level === b.dataset.level); });
     found.hidden = !state.q && !state.level;
     if (found.hidden) return;
     const hits = state.q ? match(state.q) : all.filter(p => p.level === state.level && open(p));
-    const clear = node('button', 'Close list'); clear.onclick = () => { const b = levels.find(e => e.dataset.level === state.level); state.q = state.level = q.value = ''; paint(); (b || q).focus({ preventScroll: true }); };
-    $('#count').replaceChildren(many(hits.length) + { all: '', local: ' for local students', non: ' for non-local students' }[state.region] + (state.q ? ` found for “${state.q}”` : ` at ${state.level} level`), clear);
+    const clear = node('button', say('Close list')); clear.onclick = () => { const b = levels.find(e => e.dataset.level === state.level); state.q = state.level = q.value = ''; paint(); (b || q).focus({ preventScroll: true }); };
+    $('#count').replaceChildren(many(hits.length) + say({ all: '', local: ' for local students', non: ' for non-local students' }[state.region]) + (state.q ? say(' found for “{}”', state.q) : say(' at {} level', say(state.level))), clear);
     $('#results').replaceChildren(...hits.map((p, i) => { const li = node('li'), a = node('a', p.name); a.href = p.href; li.append(a); li.style.setProperty('--n', i); return li; }));
     found.classList.remove('fresh'); void found.offsetWidth; found.classList.add('fresh');
     const top = found.getBoundingClientRect().top; // a list that opens low on the screen moves up into view
@@ -123,7 +125,7 @@
   const size = () => rows.forEach(r => { r.card = r.own[0].offsetWidth; r.w = r.card * r.own.length; if (!r.x) r.x = r.way > 0 ? -r.w * .75 : -r.card * .3; });
   size(); addEventListener('resize', size);
   let rest = still, over = false;
-  const setRest = v => { rest = v; hold.setAttribute('aria-pressed', v); hold.setAttribute('aria-label', v ? 'Move cards' : 'Pause moving cards'); };
+  const setRest = v => { rest = v; hold.setAttribute('aria-pressed', v); hold.setAttribute('aria-label', say(v ? 'Move cards' : 'Pause moving cards')); };
   hold.onclick = () => setRest(!rest); setRest(rest);
   $$('.areas [data-go]').forEach(k => { k.onclick = () => rows.forEach(r => { r.push -= k.dataset.go * r.card; }); });
   const strip = $('.rows'); strip.addEventListener('pointerenter', e => { over = e.pointerType === 'mouse'; }); strip.addEventListener('pointerleave', () => { over = false; });

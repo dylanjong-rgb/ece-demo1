@@ -1,6 +1,8 @@
 /* Header and menu, shared by index.html and sitemap.html */
 (() => {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  // the Chinese pages give their own words (build/i18n.py)
+  const say = (t, v) => ((window.WORDS || {})[t] || t).replace('{}', v);
   const wide = matchMedia('(min-width: 1181px)'), burger = $('.burger'), items = $$('.item'), head = $('#head');
   let y0 = scrollY;
   function header() {
@@ -10,7 +12,7 @@
     if (Math.abs(y - y0) > 6) { head.classList.toggle('up', y < y0); if (wide.matches) show(null); y0 = y; }
   }
   const show = it => items.forEach(e => { const on = e === it; e.classList.toggle('on', on); $('.top', e).setAttribute('aria-expanded', on); });
-  const menu = open => { head.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); $('span', burger).textContent = open ? 'Close' : 'Menu'; $('#main').inert = open; document.body.style.overflow = open ? 'hidden' : ''; if (!open) show(null); };
+  const menu = open => { head.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); $('span', burger).textContent = say(open ? 'Close' : 'Menu'); $('#main').inert = open; document.body.style.overflow = open ? 'hidden' : ''; if (!open) show(null); };
   burger.onclick = () => menu(!head.classList.contains('open'));
   let wait;
   items.forEach(it => {

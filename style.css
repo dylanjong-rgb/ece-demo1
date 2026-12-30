@@ -376,9 +376,20 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
 }
 @media (max-width: 620px) {
   .ver { margin-right: calc(var(--bar) + 10px); } .ver button { min-width: 38px; }
-  .banner { grid-template-columns: minmax(0, 1fr); justify-items: start; } .banner > img { height: 170px; min-height: 0; } .banner > div { padding: 20px; width: 100%; min-width: 0; } .stay .wrap { grid-template-columns: minmax(0, 1fr); } .touch-row { --h: clamp(30px, 8.6vw, 48px); gap: 12px 8px; } .touch-row .btn { padding-inline: clamp(9px, 2.7vw, 26px); font-size: clamp(15px, 4vw, 17px); } .social { gap: clamp(4px, 1.2vw, 8px); }
+  .stay .wrap { grid-template-columns: minmax(0, 1fr); }
   .stay .logos { display: grid; } .stay .wrap { padding-block: 48px; gap: 24px; } .cols { gap: 36px 20px; padding-block: 48px 36px; } .cols address { overflow-wrap: anywhere; }
 }
 @media (max-width: 375px) { .hero { --H: max(100svh, 720px); } .stage { --words: 410px; } }
-@media (max-width: 350px) { .touch-row { --h: 38px; } .touch-row .btn { padding-inline: 20px; } :root { --bar: 102px; } .head > .wrap { gap: 4px; } .head .logos { --k: .68; } .ver { margin-right: calc(var(--bar) + 4px); } .ver button { min-width: 32px; } }
+/* Stay in touch: same steps as the Faculty. On phones the icons share one row and Subscribe is a full-width button under them */
+@media (max-width: 900px) { .touch-row { --h: clamp(42px, 5.6vw, 48px); gap: 16px; } .social { gap: 6px; } .touch-row .btn { padding-inline: 20px; } }
+@media (max-width: 760px) { .banner { grid-template-columns: minmax(0, 1fr); justify-items: start; } .banner > img { height: 150px; min-height: 0; } .banner > div { padding: 20px; width: 100%; min-width: 0; } }
+@media (max-width: 520px) { .touch-row { flex-direction: column; align-items: stretch; } .social { justify-content: space-between; } .social a { flex: 0 1 48px; min-width: 0; height: auto; aspect-ratio: 1; } .touch-row .btn { width: 100%; height: 48px; } }
+@media (max-width: 350px) { :root { --bar: 102px; } .head > .wrap { gap: 4px; } .head .logos { --k: .68; } .ver { margin-right: calc(var(--bar) + 4px); } .ver button { min-width: 32px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; transition-delay: 0s !important; } html { scroll-behavior: auto; } }
+
+/* ---------- Chinese pages (tc/, sc/): Noto Serif for titles and Noto Sans for text stand in for MSungHK and MHeiHK, as on the Faculty site ---------- */
+:lang(zh-Hant) { --sans: "Hanken Grotesk", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --title: Tinos, "Noto Serif TC", "Songti TC", PMingLiU, serif; }
+:lang(zh-Hans) { --sans: "Hanken Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --title: Tinos, "Noto Serif SC", "Songti SC", SimSun, serif; }
+:root:is(:lang(zh-Hant), :lang(zh-Hans)) :is(h1, h2, .platform h3, .drop-title b) { letter-spacing: 0; line-height: 1.25; }
+:is(:lang(zh-Hant), :lang(zh-Hans)) :is(p, li, b, .small) { line-break: strict; }
+:is(:lang(zh-Hant), :lang(zh-Hans)) b { text-wrap: balance; }
