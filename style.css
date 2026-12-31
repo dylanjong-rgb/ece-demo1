@@ -346,6 +346,14 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .second { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; font-size: 17px; } .second a { padding-block: 8px; } .lang { padding: 0; border: 0; gap: 24px; }
 }
 @media (max-width: 1180px) { .cols { grid-template-columns: 1fr 1fr; } .stay .wrap { grid-template-columns: 1fr; } .stay .logos { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; } }
+/* laptop and up, same as the Faculty: the logos are as tall as the card, and the link columns start where the card starts */
+@media (min-width: 1181px) {
+  .foot, .stay { --first: clamp(262px, 17vw, 340px); }
+  .stay .wrap { grid-template-columns: var(--first) minmax(0, 1fr); }
+  .stay .logos { align-self: stretch; align-content: space-between; gap: 0; }
+  .stay .banner { min-height: clamp(196px, 10.8vw, 240px); } .stay .banner > img { height: 0; min-height: 100%; }
+  .cols { grid-template-columns: var(--first) 1.3fr 1fr 1.4fr; column-gap: 64px; }
+}
 @media (max-width: 900px) {
   :root { --bar: 122px; } .head { --k: .82; }
   :root { --control: 48px; --t-display: clamp(34px, 10.2vw, 56px); --section: 60px; }
