@@ -35,8 +35,8 @@ svg.i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor;
 h2[tabindex]:focus { outline: 0; }
 .wrap { margin-inline: var(--gutter); position: relative; }
 .skip { position: fixed; left: 16px; top: -80px; z-index: 50; background: var(--blue); color: var(--white); padding: 12px 20px; } .skip:focus { top: 16px; }
-h1, h2, .platform h3, .drop-title b { font-family: var(--title); }
-:root :is(h1, h2, .platform h3, .drop-title b) { font-weight: 700; letter-spacing: -.01em; }
+h1, h2, .drop-title b { font-family: var(--title); }
+:root :is(h1, h2, .drop-title b) { font-weight: 700; letter-spacing: -.01em; }
 h1, h2 { font-weight: 600; letter-spacing: -.025em; text-wrap: balance; }
 h1 { font-size: var(--t-display); line-height: 1.07; } h2 { font-size: var(--t-title); line-height: 1.12; }
 .lead { font-size: var(--t-lead); line-height: 1.45; text-wrap: pretty; }
@@ -71,8 +71,8 @@ h1 { font-size: var(--t-display); line-height: 1.07; } h2 { font-size: var(--t-t
 [aria-pressed=false] > .play, [aria-pressed=true] > .stop { display: none; }
 
 /* one corner for every card and photo */
-:is(.card, .news, .platform, .when, .team li img, .video, .banner, dialog) { border-radius: var(--r); }
-:is(.card, .news, .platform, .banner) { overflow: hidden; }
+:is(.card, .news, .when, .team li img, .video, .banner, dialog) { border-radius: var(--r); }
+:is(.card, .news, .banner) { overflow: hidden; }
 
 /* cards that open a page: plain photo, no notch */
 .card { display: flex; flex-direction: column; height: 100%; background: var(--white); }
@@ -281,16 +281,16 @@ html:not(.move) .programmes { background: linear-gradient(rgb(255 255 255 / 0) 8
 .team { min-width: 0; margin-right: calc(var(--gutter) * -1); } .team .head-row { margin: 0 var(--gutter) 24px 0; align-items: center; } .team h2 { font-size: clamp(24px, 19px + .8vw, 40px); }
 .team .track { gap: 16px; padding-right: var(--gutter); } .team li { flex: 0 0 calc(196 * var(--u)); scroll-snap-align: start; display: grid; align-content: start; } .team li img { width: 100%; aspect-ratio: 236 / 312; object-fit: cover; object-position: 50% 20%; border: 1px solid var(--hair); } .no-photo { position: relative; aspect-ratio: 236 / 312; overflow: hidden; border-radius: var(--r); background: var(--tint); } .no-photo svg { display: block; width: 100%; height: 100%; fill: var(--sky); } .no-photo span { position: absolute; left: 10px; top: 10px; padding: 2px 12px; border-radius: var(--pill); background: var(--white); color: var(--blue); font-size: var(--t-small); font-weight: 600; } .team li b { margin-top: 10px; font-weight: 600; line-height: 1.35; } .team .more { margin-top: 20px; }
 
-/* ---------- Media corner: the video is the large card, the infant and toddler platform (banner image) stands beside it. Logo pieces run off both edges ---------- */
+/* ---------- Media corner: same component and sizes as the Faculty homepage. A large film with its title on a white card, and beside it one tall card (here the infant and toddler platform) with white words on the photo. ECE keeps its colours, corners and logo pieces ---------- */
 .media { position: relative; overflow: clip; background: var(--tint); padding-block: var(--section); margin-top: var(--section); }
-.media-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: clamp(16px, 1.7vw, 32px); }
-.video { position: relative; display: block; overflow: hidden; min-height: clamp(400px, min(35.5vw, 100svh - 250px), 720px); } .video .shot { position: absolute; inset: 0; } .video img { object-position: 50% 30%; }
-/* the words stand on a white card, never on the photo itself */
-.video-text { position: absolute; left: clamp(14px, 1.5vw, 28px); bottom: clamp(14px, 1.5vw, 28px); max-width: calc(100% - 2 * clamp(14px, 1.5vw, 28px)); display: flex; align-items: center; gap: 18px; padding: 16px 28px 16px 16px; border-radius: var(--r); background: var(--white); } .video-text .small { display: block; margin-top: 2px; }
-.playkey { flex: none; width: clamp(56px, 4.6vw, 80px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); display: grid; place-content: center; transition: scale .4s var(--ease), background .3s; } .playkey svg { width: 28px; height: 28px; } .video:is(:hover, :focus-visible) .playkey { scale: 1.1; background: var(--orange); }
-/* this photo is not a link, so it keeps the notches */
-.platform { display: flex; flex-direction: column; overflow: hidden; } .platform img { flex: 1 1 0; width: 100%; min-height: 0; object-fit: cover; object-position: 60% 30%; border-radius: var(--r) var(--r) 0 0; }
-.platform-text { background: var(--green); padding: clamp(20px, 1.9vw, 36px); display: grid; justify-items: start; gap: 8px; } .platform h3 { font-size: var(--t-card); font-weight: 600; line-height: 1.25; letter-spacing: -.01em; } .platform .btn { margin-top: 10px; }
+.media .head-row p { font-size: var(--t-item); margin-top: 16px; color: var(--grey); }
+.media-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: clamp(10px, 8px + .55vw, 20px); }
+.video { position: relative; display: block; overflow: hidden; min-height: clamp(340px, 31vw, 620px); } .video .shot { position: absolute; inset: 0; } .video img { object-position: 50% 30%; }
+.video-text { position: absolute; left: 24px; bottom: 24px; max-width: min(32em, calc(100% - 48px)); display: flex; align-items: center; gap: 16px; padding: 16px 24px 16px 16px; border-radius: var(--r); background: var(--white); } .video-text .small { display: block; margin-top: 2px; }
+.playkey { flex: none; width: 56px; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-content: center; transition: scale .4s var(--ease), background .3s; } .video:is(:hover, :focus-visible) .playkey { scale: 1.1; background: var(--orange); }
+.video:not(.beside) .playkey path { fill: currentColor; stroke: none; }
+.beside::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgb(31 27 27 / .72) 55%, rgb(31 27 27 / .88)); pointer-events: none; }
+.beside .video-text { z-index: 1; left: 16px; right: 16px; bottom: 16px; max-width: none; padding: 0; gap: 14px; border-radius: 0; background: none; color: var(--white); } .beside .small { color: var(--white); } .beside .playkey { width: 44px; } .video.beside img { object-position: 62% 30%; }
 .sides { --c: var(--u); position: absolute; inset: 0; } .sides > * { right: calc(var(--x) * var(--c)); }
 .sides .blue { --x: 4; --y: 66; --w: 116; clip-path: polygon(0 0, 100% 0, 100% 100%, 60% 100%, 60% 80%, 40% 80%, 40% 100%, 0 100%); }
 .sides .orange { --x: 30; --y: 228; --w: 44; }
@@ -384,8 +384,8 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .pieces { position: absolute; right: 0; top: 0; width: 100%; height: 100%; } .pieces i { left: auto; top: auto; right: calc(var(--x) * 1px); margin: 0; top: calc(var(--y) * 1px); width: calc(var(--w) * 1px); }
   .pieces .green { --x: 64; --y: 180; --w: 78; } .pieces .blue { --x: 22; --y: 138; --w: 50; } .pieces .tint { --x: 20; --y: 250; --w: 50; clip-path: polygon(0 0, 40% 0, 40% 20%, 60% 20%, 60% 0, 100% 0, 100% 100%, 0 100%); } .pieces .orange { --x: 82; --y: 274; --w: 20; }
   .team .track { gap: 12px; } .team li { flex-basis: clamp(116px, 31.8vw, 220px); } .team li b { font-size: 15px; } .team li .small { font-size: 14px; } .team .arrows { display: none; } .team .more { margin-top: 12px; }
-  .media-grid { grid-template-columns: 1fr; } .video { min-height: 0; background: var(--white); } .video .shot { position: static; aspect-ratio: 16 / 10; } .video-text { position: static; max-width: none; padding: 16px; } .playkey { width: 52px; }
-  .platform img { flex: none; aspect-ratio: 342 / 185; object-position: 50% 20%; }
+  .media .head-row { flex-direction: column; align-items: start; }
+  .media-grid { grid-template-columns: 1fr; } .video { min-height: 0; background: var(--white); } .video .shot { position: static; aspect-ratio: 16 / 10; } .video:not(.beside) .video-text { position: static; max-width: none; border-radius: 0; padding: clamp(18px, 15px + .9vw, 36px); }
   .sides { --c: .5px; } .sides .blue { --y: 24; } .sides .orange { display: none; } .sides .mint { display: none; }
 }
 @media (max-width: 620px) {
@@ -413,7 +413,8 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
 /* ---------- Chinese pages (tc/, sc/): Noto Serif for titles and Noto Sans for text stand in for MSungHK and MHeiHK, as on the Faculty site ---------- */
 :lang(zh-Hant) { --sans: "Hanken Grotesk", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; --title: Tinos, "Noto Serif TC", "Songti TC", PMingLiU, serif; }
 :lang(zh-Hans) { --sans: "Hanken Grotesk", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --title: Tinos, "Noto Serif SC", "Songti SC", SimSun, serif; }
-:root:is(:lang(zh-Hant), :lang(zh-Hans)) :is(h1, h2, .platform h3, .drop-title b) { letter-spacing: 0; line-height: 1.25; }
+:root:is(:lang(zh-Hant), :lang(zh-Hans)) :is(h1, h2, .drop-title b) { letter-spacing: 0; line-height: 1.25; }
 :is(:lang(zh-Hant), :lang(zh-Hans)) :is(p, li, b, .small) { line-break: strict; }
 :is(:lang(zh-Hant), :lang(zh-Hans)) b { text-wrap: balance; }
 :is(:lang(zh-Hant), :lang(zh-Hans)) .level .text { word-break: keep-all; }
+@media (max-width: 350px) { .beside .shot { aspect-ratio: 1; } .video.beside img { object-position: 62% 0; } }
