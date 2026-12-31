@@ -71,7 +71,7 @@ h1 { font-size: var(--t-display); line-height: 1.07; } h2 { font-size: var(--t-t
 [aria-pressed=false] > .play, [aria-pressed=true] > .stop { display: none; }
 
 /* one corner for every card and photo */
-:is(.card, .news, .platform, .dates .shot, .team li img, .video, .banner, dialog) { border-radius: var(--r); }
+:is(.card, .news, .platform, .when, .team li img, .video, .banner, dialog) { border-radius: var(--r); }
 :is(.card, .news, .platform, .banner) { overflow: hidden; }
 
 /* cards that open a page: plain photo, no notch */
@@ -240,14 +240,20 @@ html:not(.move) .programmes { background: linear-gradient(rgb(255 255 255 / 0) 8
 /* ---------- Key dates ---------- */
 .dates .wrap { display: grid; grid-template-columns: 2fr 1fr; gap: clamp(40px, 7.6vw, 144px); align-items: start; }
 .dates ul { margin-top: 28px; } .dates li { border-top: 1px solid var(--hair); }
-.dates li a { display: grid; grid-template-columns: 88px 104px 1fr auto; align-items: center; gap: 24px 28px; padding-block: 18px; }
-.dates li .shot { aspect-ratio: 104 / 74; } .dates li .small { display: block; } .dates li > a > svg { color: var(--blue); transition: translate .4s var(--ease); } .dates li a:hover > svg { translate: 6px; }
-.day { font-size: var(--t-small); color: var(--grey); line-height: 1.4; } .day b { display: block; font-size: clamp(24px, 18px + .7vw, 34px); line-height: 1.1; color: var(--blue); font-weight: 600; }
+.dates li a { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(24px, 2.4vw, 44px); padding-block: clamp(18px, 1.5vw, 28px); }
+/* one thin frame holds the day and its photo, so a row reads as two parts: when, then what */
+.when { display: grid; grid-template-columns: clamp(100px, 8.8vw, 160px) clamp(132px, 13.8vw, 264px); overflow: hidden; background: var(--white); border: 1px solid var(--hair); }
+/* no photo yet: the usual picture icon */
+.no-shot { display: grid; place-content: center; background: var(--tint); color: var(--blue); } .no-shot svg.i { width: clamp(34px, 2.8vw, 52px); height: auto; stroke-width: 1.3; }
+.dates li .shot { aspect-ratio: 3 / 2; } .dates li :is(b, .small) { display: block; text-wrap: balance; } .dates li > a > svg { color: var(--blue); transition: translate .4s var(--ease); } .dates li a:hover > svg { translate: 6px; }
+.day { display: grid; align-content: center; justify-items: center; white-space: nowrap; font-size: var(--t-small); color: var(--grey); line-height: 1.4; } .day b { display: block; font-size: clamp(44px, 20px + 2.6vw, 84px); line-height: 1; letter-spacing: -.03em; color: var(--blue); font-weight: 700; margin-bottom: 4px; }
 .news { background: var(--mint); } .news .card { height: auto; background: none; } .news .shot { aspect-ratio: 16 / 9; } .news .card-text { padding: 20px 22px 18px; } .news b { font-size: var(--t-item); } .news .btn { margin: 0 22px 24px; }
+/* the news card is as tall as the list: its photo takes the room */
+@media (min-width: 901px) { .dates li .item-title { font-size: var(--t-card); line-height: 1.25; margin-block: 2px 4px; } .dates .wrap { align-items: stretch; } .news { display: flex; flex-direction: column; align-items: flex-start; } .news .card { flex: 1; width: 100%; } .news .shot { flex: 1; position: relative; aspect-ratio: auto; min-height: 200px; } .news .shot img { position: absolute; } }
 
 /* version A: closer to Programmes, and each date is only the day, the title and one line */
 [data-v=a] .programmes { padding-bottom: calc(var(--section) * .4); } [data-v=a] .dates { padding-top: calc(var(--section) * .35); }
-[data-v=a] .dates li :is(.shot, .shot + span > .small:first-child) { display: none; } [data-v=a] .dates li a { grid-template-columns: 112px 1fr auto; padding-block: 22px; }
+[data-v=a] .dates li :is(.shot, .when + span > .small:first-child) { display: none; } [data-v=a] .when { grid-template-columns: 112px; border: 0; } [data-v=a] .dates li a { padding-block: 22px; }
 
 /* ---------- Facts: Faculty component, ECE colour ---------- */
 .roll { display: inline-flex; } .roll > span { display: inline-block; height: 1em; overflow: hidden; line-height: 1; } .roll i { display: block; font-style: normal; text-align: center; } .roll i > b { display: block; height: 1em; font-weight: inherit; }
@@ -361,7 +367,7 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   /* All programmes moves below the cards, as wide as the screen */
   .programmes { display: flex; flex-direction: column; } .programmes :is(.head-row, .head-end) { display: contents; } .programmes h2 { margin: 0 var(--gutter) 20px; } .programmes .head-end .btn { order: 1; margin: 16px var(--gutter) 0; } @media (min-width: 621px) { .programmes .head-end .btn { align-self: flex-start; } }
   .programmes .track { gap: 12px; } .programmes li { flex-basis: clamp(140px, 38.5vw, 240px); } .programmes li:nth-child(even) { margin-top: 0; } .programmes .track { align-items: stretch; } .programmes .shot { aspect-ratio: 150 / 132; } .programmes .card-text { padding: 12px 12px 42px; gap: 4px; align-content: start; } .programmes .card-text b { font-size: 16px; }
-  .dates .wrap { grid-template-columns: 1fr; gap: 20px; } .dates ul { margin-top: 20px; } .dates li a { grid-template-columns: 64px 1fr auto; gap: 6px 16px; padding-block: 16px; } .dates li .shot { grid-area: 2 / 1; } .dates li .day { grid-area: 1 / 1; } .dates li .shot + span { grid-area: 1 / 2 / 3; } [data-v=a] .dates li a { grid-template-columns: 76px 1fr auto; padding-block: 18px; } .dates li svg { grid-area: 1 / 3 / 3; }
+  .dates .wrap { grid-template-columns: 1fr; gap: 20px; } .dates ul { margin-top: 20px; } 
   .news { background: none; border-radius: 0; overflow: visible; } .news .card { flex-direction: row; background: var(--mint); } .news .shot { flex: 0 0 33%; aspect-ratio: auto; position: relative; } .news .shot img { position: absolute; } .news .card-text { padding: 14px; gap: 4px; } .news b { font-size: 16px; } .news .btn { border: 0; margin: 8px 0 0; padding: 0; color: var(--blue); } .news .btn::before { display: none; } .news .btn { overflow: visible; } .news .btn::after { content: "→"; margin-left: 10px; } .news .wide { display: inline; }
   /* the link moves below the cards */
   .areas { display: flex; flex-direction: column; } .areas .head-row { display: contents; } .areas h2 { margin: 0 var(--gutter) 18px; } .areas .more { order: 1; align-self: flex-start; margin: 16px var(--gutter) 0; } .rows { gap: 12px; } .row li { padding-right: 12px; } .row li { width: 176px; } .row b { padding: 10px 40px 10px 12px; } .mid { margin-top: 22px; }
@@ -375,6 +381,9 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .sides { --c: .5px; } .sides .blue { --y: 24; } .sides .orange { display: none; } .sides .mint { display: none; }
 }
 @media (max-width: 620px) {
+  /* the words lead: a large title on the right. The day and its photo are a narrow block on the left, exactly as tall as the words; the arrow stands in the lower corner, as on the cards */
+  .dates li a { grid-template-columns: clamp(100px, 29vw, 150px) 1fr; align-items: stretch; gap: 18px; padding-block: 20px; } .when { grid-template: auto minmax(70px, 1fr) / 1fr; } .day { padding-block: 10px 8px; } .day b { font-size: 40px; margin: 0; }
+  .dates li .shot { position: relative; aspect-ratio: auto; } .dates li .shot img { position: absolute; } .when + span { padding-bottom: 30px; } .dates li .item-title { font-size: clamp(19px, 5.4vw, 24px); font-weight: 700; line-height: 1.22; margin-block: 3px 6px; } .dates li > a > svg { position: absolute; right: 20px; bottom: 20px; }
   /* the three levels open with a button, closed at first, as on the Faculty site. Without JavaScript they are always open */
   .js p.or { display: none; }
   .js button.or { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; margin: 16px 0 0; color: var(--ink); font-weight: 600; text-align: left; }
