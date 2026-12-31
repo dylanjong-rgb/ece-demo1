@@ -228,6 +228,14 @@
 
   /* ---------- Subscribe pop-up ---------- */
   const popup = $('#popup'), sub = $('form', popup), done = $('#popDone');
+  // a film plays in its own place, as on the Faculty site; without JavaScript the link opens it on YouTube
+  $$('[data-film]').forEach(a => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const box = document.createElement('div'), f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${a.dataset.film}?autoplay=1`; f.title = $('.item-title', a).textContent; f.allow = 'autoplay; encrypted-media; fullscreen';
+    box.className = 'video playing'; box.append(f); a.replaceWith(box); f.focus();
+  }));
   $('#subscribe').onclick = () => { sub.hidden = false; done.hidden = true; sub.reset(); popup.showModal(); };
   $('.x', popup).onclick = () => popup.close(); popup.onclick = e => { if (e.target === popup) popup.close(); };
   sub.onsubmit = e => { e.preventDefault(); sub.hidden = true; done.hidden = false; };

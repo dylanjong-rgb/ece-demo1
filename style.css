@@ -286,6 +286,7 @@ html:not(.move) .programmes { background: linear-gradient(rgb(255 255 255 / 0) 8
 .media .head-row p { font-size: var(--t-item); margin-top: 16px; color: var(--grey); }
 .media-grid { display: grid; grid-template-columns: 1.8fr 1fr; gap: clamp(10px, 8px + .55vw, 20px); }
 .video { position: relative; display: block; overflow: hidden; min-height: clamp(340px, 31vw, 620px); } .video .shot { position: absolute; inset: 0; } .video img { object-position: 50% 30%; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--ink); }
 .video-text { position: absolute; left: 24px; bottom: 24px; max-width: min(32em, calc(100% - 48px)); display: flex; align-items: center; gap: 16px; padding: 16px 24px 16px 16px; border-radius: var(--r); background: var(--white); } .video-text .small { display: block; margin-top: 2px; }
 .playkey { flex: none; width: 56px; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); color: var(--ink); display: grid; place-content: center; transition: scale .4s var(--ease), background .3s; } .video:is(:hover, :focus-visible) .playkey { scale: 1.1; background: var(--orange); }
 .video:not(.beside) .playkey path { fill: currentColor; stroke: none; }
@@ -385,7 +386,7 @@ dialog label { display: block; font-weight: 600; margin-top: 24px; } dialog inpu
   .pieces .green { --x: 64; --y: 180; --w: 78; } .pieces .blue { --x: 22; --y: 138; --w: 50; } .pieces .tint { --x: 20; --y: 250; --w: 50; clip-path: polygon(0 0, 40% 0, 40% 20%, 60% 20%, 60% 0, 100% 0, 100% 100%, 0 100%); } .pieces .orange { --x: 82; --y: 274; --w: 20; }
   .team .track { gap: 12px; } .team li { flex-basis: clamp(116px, 31.8vw, 220px); } .team li b { font-size: 15px; } .team li .small { font-size: 14px; } .team .arrows { display: none; } .team .more { margin-top: 12px; }
   .media .head-row { flex-direction: column; align-items: start; }
-  .media-grid { grid-template-columns: 1fr; } .video { min-height: 0; background: var(--white); } .video .shot { position: static; aspect-ratio: 16 / 10; } .video:not(.beside) .video-text { position: static; max-width: none; border-radius: 0; padding: clamp(18px, 15px + .9vw, 36px); }
+  .media-grid { grid-template-columns: 1fr; } .video { min-height: 0; background: var(--white); } .video .shot { position: static; aspect-ratio: 16 / 10; } .video.playing { aspect-ratio: 16 / 9; } .video:not(.beside) .video-text { position: static; max-width: none; border-radius: 0; padding: clamp(18px, 15px + .9vw, 36px); }
   .sides { --c: .5px; } .sides .blue { --y: 24; } .sides .orange { display: none; } .sides .mint { display: none; }
 }
 @media (max-width: 620px) {
